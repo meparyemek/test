@@ -1,4 +1,170 @@
-<script>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEPAR - Profesyonel Yemek Yönetim Paneli</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; margin: 0; padding: 15px; color: #202124; }
+    .container { max-width: 820px; margin: 0 auto; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; margin-bottom: 20px; }
+    .header h2 { margin: 0; color: #1a73e8; font-size: 22px; }
+    
+    /* Sekme Menüsü */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 140px; padding: 12px; border: none; border-radius: 10px; background: #f1f3f4; color: #5f6368; font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: #1a73e8; color: white; box-shadow: 0 2px 6px rgba(26,115,232,0.3); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Ortak Form Elemanları */
+    .box { background: #f8f9fa; padding: 16px; border-radius: 12px; border: 1px solid #e0e0e0; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    input[type="date"], input[type="text"], input[type="tel"], input[type="password"] { padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none; }
+    input:focus { border-color: #1a73e8; }
+    
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-success { background: #0f9d58; color: white; width: 100%; padding: 14px; font-size: 16px; margin-top: 15px; }
+    .btn-warning { background: #f9ab00; color: #202124; font-size: 12px; padding: 6px 10px; }
+    .btn-danger { background: #fce8e6; color: #c5221f; font-size: 12px; padding: 6px 10px; }
+    .btn-mini { padding: 7px 11px; font-size: 12px; border: none; border-radius: 6px; cursor: pointer; background: #e8f0fe; color: #1a73e8; font-weight: 600; }
+    .btn-mini.aktif { background: #1a73e8; color: white; }
+
+    /* Özet Kartları */
+    .ozet-kartlar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ozet-kutu { padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .ozet-izin { background: #e8f0fe; color: #1a73e8; }
+    .ozet-okuttu { background: #e6f4ea; color: #0f9d58; }
+    .ozet-okutmadi { background: #fce8e6; color: #c5221f; }
+
+    /* Listeler */
+    .liste-kapsayici { max-height: 430px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 10px; }
+    .liste-satir { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #f0f0f0; gap: 10px; }
+    .liste-satir:hover { background: #f8f9fa; }
+    .bilgi-grup { display: flex; flex-direction: column; flex: 1; }
+    .ad-yazi { font-weight: 600; font-size: 15px; }
+    .alt-yazi { font-size: 12px; color: #5f6368; margin-top: 2px; }
+    
+    .rozet { font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+    .rozet-yesil { background: #e6f4ea; color: #0f9d58; }
+    .rozet-kirmizi { background: #fce8e6; color: #c5221f; }
+    .rozet-gri { background: #f1f3f4; color: #5f6368; }
+    .rozet-sari { background: #fef7e0; color: #b06000; }
+
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0f9d58; cursor: pointer; }
+    .bildirim { margin-top: 12px; padding: 12px; border-radius: 8px; font-weight: bold; text-align: center; display: none; font-size: 14px; }
+    .bildirim.ok { background: #e6f4ea; color: #0f9d58; display: block; }
+    .bildirim.hata { background: #fce8e6; color: #c5221f; display: block; }
+    .bildirim.bekle { background: #e8f0fe; color: #1a73e8; display: block; }
+    .sifre-ekran { text-align: center; padding: 40px 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🍽️ MEPAR Yemek Yönetim Paneli</h2>
+      <span id="baglantiDurum" style="font-size:12px; color:#0f9d58; font-weight:bold;">● Sistem Aktif</span>
+    </div>
+
+    <!-- Giriş Ekranı -->
+    <div id="girisAlani" class="sifre-ekran">
+      <p>Yönetim paneline erişmek için şifrenizi girin:</p>
+      <input type="password" id="sifreInput" placeholder="Yönetici Şifresi" onkeyup="if(event.key==='Enter') girisYap()" />
+      <button class="btn btn-primary" onclick="girisYap()">Giriş Yap</button>
+    </div>
+
+    <!-- Ana Panel -->
+    <div id="anaPanel" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="sekmeAc('planlamaTab', this)">📅 İzin Planlama & Yoklama</button>
+        <button class="tab-btn" onclick="sekmeAc('personelTab', this)">👥 Personel & Cihaz Kilidi</button>
+        <button class="tab-btn" onclick="sekmeAc('ayarlarTab', this)">⚙️ Ayarlar & QR Üretici</button>
+      </div>
+
+      <!-- SEKME 1: İZİN PLANLAMA VE YOKLAMA -->
+      <div id="planlamaTab" class="tab-content active">
+        <div class="box row">
+          <div>
+            <label style="font-size:13px; font-weight:bold;">Tarih Seçin:</label><br>
+            <input type="date" id="tarihSecici" onchange="seciliTarihListesiniGetir()" />
+          </div>
+          <div class="ozet-kartlar">
+            <span class="ozet-kutu ozet-izin" id="ozetIzinli">İzinli: 0</span>
+            <span class="ozet-kutu ozet-okuttu" id="ozetOkuttu">Okuttu: 0</span>
+            <span class="ozet-kutu ozet-okutmadi" id="ozetOkutmadi">Okutmadı: 0</span>
+          </div>
+        </div>
+
+        <input type="text" id="planArama" style="width:100%; box-sizing:border-box; margin-bottom:10px;" placeholder="🔍 İsim veya numara ara..." onkeyup="planListesiCiz()" />
+
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <button class="btn-mini aktif" id="fTumu" onclick="filtreDegistir('tumu')">Tümü</button>
+            <button class="btn-mini" id="fIzinli" onclick="filtreDegistir('izinli')">İzinliler</button>
+            <button class="btn-mini" id="fOkuttu" onclick="filtreDegistir('okuttu')">Okutanlar</button>
+            <button class="btn-mini" id="fOkutmadi" onclick="filtreDegistir('okutmadi')">Okutmayanlar</button>
+          </div>
+          <div>
+            <button class="btn-mini" onclick="tumunuSec(true)">✓ Tümünü Seç</button>
+            <button class="btn-mini" onclick="tumunuSec(false)">✕ Temizle</button>
+          </div>
+        </div>
+
+        <div id="planListeAlani" class="liste-kapsayici"></div>
+        <button id="planKaydetBtn" class="btn btn-success" onclick="izinleriKaydet()">💾 Seçili Tarih İçin İzinleri Kaydet ve Güncelle</button>
+        <div id="planBildirim" class="bildirim"></div>
+      </div>
+
+      <!-- SEKME 2: PERSONEL VE CİHAZ KİLİDİ YÖNETİMİ -->
+      <div id="personelTab" class="tab-content">
+        <div class="box">
+          <div style="font-weight:bold; margin-bottom:10px; font-size:14px;">➕ Yeni Personel Tanımla</div>
+          <div class="row">
+            <input type="text" id="yeniAdInput" placeholder="Ad Soyad" style="flex:1; min-width:160px;" />
+            <input type="tel" id="yeniTelInput" placeholder="05XX XXX XX XX" style="flex:1; min-width:150px;" />
+            <button class="btn btn-primary" onclick="yeniPersonelEkle()">Ekle</button>
+          </div>
+          <div id="personelBildirim" class="bildirim"></div>
+        </div>
+
+        <input type="text" id="personelArama" style="width:100%; box-sizing:border-box; margin-bottom:10px;" placeholder="🔍 Personel ara veya kilitli cihazları gör..." onkeyup="personelYonetimCiz()" />
+        <div id="personelYonetimListesi" class="liste-kapsayici"></div>
+      </div>
+
+      <!-- SEKME 3: SİSTEM AYARLARI VE QR ÜRETİCİ -->
+      <div id="ayarlarTab" class="tab-content">
+        <div class="box">
+          <div style="font-weight:bold; font-size:16px; margin-bottom:8px;">🔒 Tek Cihaz Güvenlik Kilidi</div>
+          <p style="font-size:13px; color:#555; margin-top:0;">
+            <b>Açık (Önerilen):</b> Bir personel numarasını ilk okuttuğu telefona/tarayıcıya kilitler. Başka telefondan girişi engeller.<br>
+            <b>Kapalı (Esnek Mod):</b> Personel telefon veya tarayıcı değiştirdiğinde uyarı almaz, listede izinli olması yeterlidir.
+          </p>
+          <label style="display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer;">
+            <input type="checkbox" id="cihazKilidiCheck" checked onchange="ayarlariKaydet()" />
+            Tek Cihaz Kilidi Aktif Olsun
+          </label>
+          <div id="ayarBildirim" class="bildirim"></div>
+        </div>
+
+        <div class="box">
+          <div style="font-weight:bold; font-size:16px; margin-bottom:8px;">📱 Yeni Lokasyon QR Kodu Oluştur</div>
+          <p style="font-size:13px; color:#555; margin-top:0;">Lokasyon adını yazın, sistem otomatik QR linkini ve görselini hazırlasın:</p>
+          <div class="row">
+            <input type="text" id="qrLokasyonInput" placeholder="Örn: Yalova Fabrika veya Golcuk Depo" style="flex:1;" />
+            <button class="btn btn-primary" onclick="qrOlustur()">QR Üret</button>
+          </div>
+          <div id="qrSonucAlani" style="text-align:center; margin-top:20px; display:none;">
+            <img id="qrGorsel" style="border:8px solid white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);" />
+            <div id="qrLinkMetin" style="font-size:12px; color:#1a73e8; margin:10px 0; word-break:break-all;"></div>
+            <a id="qrIndirLink" class="btn btn-primary" style="display:inline-block; text-decoration:none;" download="Lokasyon_QR.png">⬇️ QR Görselini İndir</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
     // 1. GOOGLE APPS SCRIPT LİNKİNİZİ BURAYA YAPIŞTIRIN:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUNnt9EevY6YVmt2lDlcMvLIox0pOK5wkbIPa6sEQMv1dOIsgtSjbdFfvZeAuII0KuoA/exec";
     // 2. YÖNETİCİ ŞİFRESİ:

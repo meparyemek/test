@@ -3,189 +3,431 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MEPAR - Yemek İzin Planlama Paneli</title>
+  <title>Afiyet Olsun - Yemek Sistemi</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
-    .container { max-width: 650px; margin: 0 auto; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-    h2 { color: #1a73e8; margin-top: 0; text-align: center; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e0e0e0; }
-    label { font-weight: bold; color: #333; }
-    input[type="date"], input[type="text"], input[type="password"] { padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
-    .arama-kutu { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
-    .toplu-butonlar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .btn-mini { padding: 8px 12px; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; background: #e8f0fe; color: #1a73e8; font-weight: 600; }
-    .personel-liste { max-height: 420px; overflow-y: auto; border: 1px solid #eee; border-radius: 10px; }
-    .personel-satir { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
-    .personel-satir:hover { background: #f8f9fa; }
-    .personel-bilgi { display: flex; flex-direction: column; }
-    .p-ad { font-weight: 600; color: #202124; font-size: 16px; }
-    .p-tel { font-size: 13px; color: #666; }
-    input[type="checkbox"] { width: 22px; height: 22px; accent-color: #0f9d58; cursor: pointer; }
-    .btn-kaydet { width: 100%; padding: 15px; background: #0f9d58; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 18px; }
-    .btn-kaydet:disabled { background: #9e9e9e; }
-    .mesaj { margin-top: 15px; padding: 12px; border-radius: 8px; font-weight: bold; text-align: center; display: none; }
-    .mesaj.ok { background: #e6f4ea; color: #0f9d58; display: block; }
-    .mesaj.yukleniyor { background: #e8f0fe; color: #1a73e8; display: block; }
-    .sifre-ekran { text-align: center; padding: 30px 10px; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      text-align: center; 
+      padding: 20px; 
+      background: #f0f2f5; 
+      margin: 0; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 90vh;
+    }
+    .card { 
+      background: white; 
+      width: 100%;
+      max-width: 400px; 
+      padding: 30px 20px; 
+      border-radius: 18px; 
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08); 
+    }
+    .logo {
+      max-width: 130px;
+      max-height: 80px;
+      margin-bottom: 10px;
+      object-fit: contain;
+    }
+    .afiyet-baslik {
+      font-size: 28px;
+      font-weight: 800;
+      color: #d93025;
+      letter-spacing: 1px;
+      margin: 5px 0 8px 0;
+    }
+    .lokasyon-yazi { 
+      color: #1a73e8; 
+      margin-top: 0; 
+      margin-bottom: 8px;
+      font-size: 18px; 
+      font-weight: 600;
+      background: #e8f0fe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .tarih-kutu {
+      font-size: 15px;
+      font-weight: 600;
+      color: #3c4043;
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin: 6px auto 12px auto;
+      display: inline-block;
+    }
+    .personel-ad {
+      font-size: 19px;
+      font-weight: 700;
+      color: #202124;
+      margin: 8px 0 2px 0;
+    }
+    p { color: #555; font-size: 14px; margin: 4px 0 10px 0; }
+    input { 
+      width: 85%; 
+      padding: 14px; 
+      margin: 12px 0; 
+      border: 2px solid #ddd; 
+      border-radius: 10px; 
+      font-size: 18px; 
+      text-align: center; 
+      outline: none; 
+    }
+    input:focus { border-color: #1a73e8; }
+    button { 
+      background: #1a73e8; 
+      color: white; 
+      border: none; 
+      padding: 15px; 
+      font-size: 16px; 
+      font-weight: bold; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      width: 92%; 
+    }
+    .status { 
+      font-size: 18px; 
+      font-weight: bold; 
+      color: #0f9d58; 
+      margin-top: 15px; 
+      padding: 15px; 
+      background: #e6f4ea; 
+      border-radius: 10px; 
+    }
+    .warning { 
+      font-size: 16px; 
+      font-weight: bold; 
+      color: #b06000; 
+      margin-top: 15px; 
+      padding: 15px; 
+      background: #fef7e0; 
+      border-radius: 10px; 
+    }
+    .danger { 
+      font-size: 17px; 
+      font-weight: bold; 
+      color: #c5221f; 
+      margin-top: 15px; 
+      padding: 16px; 
+      background: #fce8e6; 
+      border: 1px solid #f6aea9;
+      border-radius: 10px; 
+    }
+    .kapanis-not {
+      font-size: 14px;
+      font-weight: 600;
+      color: #5f6368;
+      margin-top: 14px;
+    }
+    .reset { 
+      margin-top: 22px; 
+      font-size: 12px; 
+      color: #999; 
+      text-decoration: underline; 
+      cursor: pointer; 
+      display: inline-block; 
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>📅 Yemek İzin Planlama Ekranı</h2>
+  <div class="card">
+    <img id="sirketLogo" class="logo" src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+    
+    <div class="afiyet-baslik">AFİYET OLSUN</div>
+    <div><span class="lokasyon-yazi" id="lokasyonBaslik">Yükleniyor...</span></div>
+    <div><span class="tarih-kutu" id="tarihSaatAlani"></span></div>
 
-    <!-- Basit Yönetici Şifre Koruması -->
-    <div id="girisAlani" class="sifre-ekran">
-      <p>Planlama ekranına erişmek için yönetici şifresini girin:</p>
-      <input type="password" id="sifreInput" placeholder="Şifre" />
-      <button class="btn-kaydet" style="max-width:200px;" onclick="girisYap()">Giriş Yap</button>
+    <div id="ilkKurulum" style="display:none;">
+      <p>İlk kullanım için tanımlı telefon numaranızı girin:</p>
+      <input type="tel" id="telInput" placeholder="05XX XXX XX XX" inputmode="numeric" />
+      <button onclick="kaydetVeGonder()">Kaydet ve Gönder</button>
     </div>
 
-    <!-- Planlama Paneli -->
-    <div id="panelAlani" style="display:none;">
-      <div class="toolbar">
-        <div>
-          <label for="tarihSecici">İzin Tarihi Seçin:</label><br>
-          <input type="date" id="tarihSecici" onchange="seciliTarihListesiniGetir()" />
-        </div>
-        <div id="ozetBilgi" style="font-weight:bold; color:#0f9d58;">Seçili: 0 Kişi</div>
-      </div>
-
-      <input type="text" id="aramaInput" class="arama-kutu" placeholder="🔍 İsim veya telefon numarasına göre ara..." onkeyup="listeyiFiltrele()" />
-
-      <div class="toplu-butonlar">
-        <button class="btn-mini" onclick="tumunuSec(true)">✓ Tümünü Seç</button>
-        <button class="btn-mini" onclick="tumunuSec(false)">✕ Seçimleri Temizle</button>
-      </div>
-
-      <div id="personelListesi" class="personel-liste">
-        <p style="text-align:center; padding:20px; color:#666;">Personeller yükleniyor...</p>
-      </div>
-
-      <button id="kaydetBtn" class="btn-kaydet" onclick="izinleriKaydet()">💾 Seçili Tarih İçin İzinleri Kaydet</button>
-      <div id="durumKutusu" class="mesaj"></div>
+    <div id="otomatikEkran" style="display:none;">
+      <div class="personel-ad" id="kayitliAdBilgi"></div>
+      <p id="kayitliTelBilgi"></p>
+      <div class="status" id="durumMesaji">Yetki kontrol ediliyor...</div>
+      <div class="kapanis-not" id="kapanisBilgi"></div>
+      <span class="reset" onclick="numaraSifirla()">Farklı Numara Gir</span>
     </div>
   </div>
 
+  <!-- Gizli Fiş Çizim Alanı (Ekranda hiç görünmez) -->
+  <canvas id="fisCanvas" width="600" height="780" style="display:none;"></canvas>
+
   <script>
-    // 1. GOOGLE APPS SCRIPT LİNKİNİZİ BURAYA YAPIŞTIRIN:
+    // GOOGLE APPS SCRIPT LİNKİNİZİ BURAYA YAPIŞTIRIN:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUNnt9EevY6YVmt2lDlcMvLIox0pOK5wkbIPa6sEQMv1dOIsgtSjbdFfvZeAuII0KuoA/exec";
-    // 2. YÖNETİCİ PANELİ ŞİFRESİNİ BURADAN DEĞİŞTİREBİLİRSİNİZ:
-    const YONETICI_SIFRESI = "1234";
 
-    let tumPersoneller = [];
+    const urlParams = new URLSearchParams(window.location.search);
+    const lokasyonAdi = urlParams.get("lokasyon") || "Genel_Lokasyon";
+    const temizLokasyon = lokasyonAdi.replace(/_/g, " ");
+    document.getElementById("lokasyonBaslik").innerText = temizLokasyon;
 
-    function girisYap() {
-      const girilen = document.getElementById("sifreInput").value;
-      if (girilen === YONETICI_SIFRESI) {
-        document.getElementById("girisAlani").style.display = "none";
-        document.getElementById("panelAlani").style.display = "block";
-        
-        // Varsayılan olarak bugünün tarihini seç
-        const bugun = new Date().toISOString().split("T")[0];
-        document.getElementById("tarihSecici").value = bugun;
-        seciliTarihListesiniGetir();
-      } else {
-        alert("Hatalı şifre!");
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    function anlikTarihYaz() {
+      const simdi = new Date();
+      const formatli = simdi.toLocaleDateString("tr-TR") + " " + simdi.toLocaleTimeString("tr-TR");
+      document.getElementById("tarihSaatAlani").innerText = "📅 " + formatli;
+      return formatli;
+    }
+    let guncelTarih = anlikTarihYaz();
+
+    function cihazKimligiGetir() {
+      let cid = localStorage.getItem("personel_cihaz_id");
+      if (!cid) {
+        cid = "DEV-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+        localStorage.setItem("personel_cihaz_id", cid);
       }
+      return cid;
     }
 
-    // YYYY-MM-DD formatını dd.MM.yyyy formatına çevirir
-    function formatTarihTR(isoTarih) {
-      const parca = isoTarih.split("-");
-      return `${parca[2]}.${parca[1]}.${parca[0]}`;
-    }
+    const sayfaYenilendiMi = (
+      (window.performance && window.performance.navigation && window.performance.navigation.type === 1) ||
+      (window.performance && window.performance.getEntriesByType("navigation")[0]?.type === "reload")
+    );
 
-    function seciliTarihListesiniGetir() {
-      const isoTarih = document.getElementById("tarihSecici").value;
-      if (!isoTarih) return;
-      const trTarih = formatTarihTR(isoTarih);
+    window.onload = function() {
+      const kayitliTel = localStorage.getItem("personel_sabit_tel");
+      const cihazId = cihazKimligiGetir();
+      
+      if (kayitliTel) {
+        document.getElementById("otomatikEkran").style.display = "block";
+        document.getElementById("kayitliTelBilgi").innerText = kayitliTel;
 
-      const listeAlani = document.getElementById("personelListesi");
-      listeAlani.innerHTML = "<p style='text-align:center; padding:20px; color:#1a73e8;'>Liste yükleniyor...</p>";
-      document.getElementById("durumKutusu").style.display = "none";
-
-      const callbackAdi = "planGetirCb_" + Math.floor(Math.random() * 1000000);
-      window[callbackAdi] = function(data) {
-        if (data.durum === "OK") {
-          tumPersoneller = data.liste;
-          listeyiCiz();
-        }
-        delete window[callbackAdi];
-        document.body.removeChild(script);
-      };
-
-      const script = document.createElement("script");
-      script.src = `${SCRIPT_URL}?islem=plan_getir&tarih=${encodeURIComponent(trTarih)}&callback=${callbackAdi}`;
-      document.body.appendChild(script);
-    }
-
-    function listeyiCiz() {
-      const listeAlani = document.getElementById("personelListesi");
-      const arama = document.getElementById("aramaInput").value.toLowerCase().trim();
-      listeAlani.innerHTML = "";
-
-      tumPersoneller.forEach((p, index) => {
-        if (arama && !p.adSoyad.toLowerCase().includes(arama) && !p.telefon.includes(arama)) {
+        if (sayfaYenilendiMi || sessionStorage.getItem("oturum_tamamlandi") === "evet") {
+          ekraniKilitle("✓ İşleminiz az önce tamamlandı.", "Bu sayfayı kapatabilirsiniz.");
           return;
         }
 
-        const satir = document.createElement("label");
-        satir.className = "personel-satir";
-        satir.innerHTML = `
-          <div class="personel-bilgi">
-            <span class="p-ad">${p.adSoyad}</span>
-            <span class="p-tel">${p.telefon}</span>
-          </div>
-          <input type="checkbox" ${p.izinli ? "checked" : ""} onchange="secimDegisti(${index}, this.checked)" />
-        `;
-        listeAlani.appendChild(satir);
-      });
+        veriyiGonder(kayitliTel, cihazId);
+      } else {
+        document.getElementById("ilkKurulum").style.display = "block";
+      }
+    };
 
-      sayaciGuncelle();
+    function kaydetVeGonder() {
+      const hamGirilen = document.getElementById("telInput").value.trim();
+      const sadeceRakam = hamGirilen.replace(/\D/g, "");
+      if (sadeceRakam.length < 10) {
+        alert("Lütfen başında 0 olacak şekilde 11 haneli telefon numaranızı girin (Örn: 05551234567).");
+        return;
+      }
+      const standartTel = "0" + sadeceRakam.slice(-10);
+      const cihazId = cihazKimligiGetir();
+      
+      document.getElementById("ilkKurulum").style.display = "none";
+      document.getElementById("otomatikEkran").style.display = "block";
+      document.getElementById("kayitliTelBilgi").innerText = standartTel;
+      veriyiGonder(standartTel, cihazId);
     }
 
-    function secimDegisti(index, durum) {
-      tumPersoneller[index].izinli = durum;
-      sayaciGuncelle();
-    }
+    function veriyiGonder(telefon, cihazId) {
+      const mesajKutusu = document.getElementById("durumMesaji");
+      const callbackAdi = "jsonpCallback_" + Math.floor(Math.random() * 1000000);
+      
+      const zamanAsimi = setTimeout(function() {
+        mesajKutusu.className = "warning";
+        mesajKutusu.innerText = "Sunucu yanıt vermedi. İnternetinizi kontrol edin.";
+      }, 10000);
 
-    function listeyiFiltrele() {
-      listeyiCiz();
-    }
-
-    function tumunuSec(durum) {
-      tumPersoneller.forEach(p => p.izinli = durum);
-      listeyiCiz();
-    }
-
-    function sayaciGuncelle() {
-      const seciliSayisi = tumPersoneller.filter(p => p.izinli).length;
-      document.getElementById("ozetBilgi").innerText = "Seçili: " + seciliSayisi + " Kişi";
-    }
-
-    function izinleriKaydet() {
-      const isoTarih = document.getElementById("tarihSecici").value;
-      const trTarih = formatTarihTR(isoTarih);
-      const seciliNumaralar = tumPersoneller.filter(p => p.izinli).map(p => p.telefon).join(",");
-
-      const btn = document.getElementById("kaydetBtn");
-      const durumKutusu = document.getElementById("durumKutusu");
-      btn.disabled = true;
-      durumKutusu.className = "mesaj yukleniyor";
-      durumKutusu.innerText = "İzinler kaydediliyor, lütfen bekleyin...";
-
-      const callbackAdi = "planKaydetCb_" + Math.floor(Math.random() * 1000000);
       window[callbackAdi] = function(data) {
-        btn.disabled = false;
-        durumKutusu.className = "mesaj ok";
-        durumKutusu.innerText = "✓ " + data.mesaj;
+        clearTimeout(zamanAsimi);
+
+        if (data.tarih) {
+          guncelTarih = data.tarih;
+          document.getElementById("tarihSaatAlani").innerText = "📅 " + data.tarih;
+        }
+        if (data.adSoyad) {
+          document.getElementById("kayitliAdBilgi").innerText = data.adSoyad;
+        }
+
+        if (data.durum === "OK") {
+          localStorage.setItem("personel_sabit_tel", telefon);
+          sessionStorage.setItem("oturum_tamamlandi", "evet");
+          
+          const fisVerisi = {
+            adSoyad: data.adSoyad || "Personel",
+            telefon: telefon,
+            lokasyon: temizLokasyon,
+            tarih: guncelTarih
+          };
+
+          ekraniKilitle("✓ " + data.mesaj, "");
+          yemekIzinFisiOlusturVeIndir(fisVerisi);
+          // Onaylanan işlem ekranda 3 saniye kalır ve kapanır
+          geriSayimVeKapat(3);
+        } 
+        else if (data.durum === "YETKISIZ") {
+          // Eğer cihazda kayıtlı ama o gün izni yoksa numarayı silme, sadece uyarı ver ve 4 saniyede kapat
+          if (data.mesaj.indexOf("BAŞKA BİR CİHAZDA") > -1) {
+            localStorage.removeItem("personel_sabit_tel");
+          }
+          mesajKutusu.className = "danger";
+          mesajKutusu.innerText = "⛔ " + data.mesaj;
+          // İzinsiz kullanıcı bildirimi 4 saniye kalır ve kapanır
+          geriSayimVeKapat(4);
+        } 
+        else {
+          sessionStorage.setItem("oturum_tamamlandi", "evet");
+          mesajKutusu.className = "warning";
+          mesajKutusu.innerText = "⚠ " + data.mesaj;
+          // Aynı gün mükerrer giriş bildirimi 4 saniye kalır ve kapanır
+          geriSayimVeKapat(4);
+        }
+
         delete window[callbackAdi];
         document.body.removeChild(script);
       };
 
       const script = document.createElement("script");
-      script.src = `${SCRIPT_URL}?islem=plan_kaydet&tarih=${encodeURIComponent(trTarih)}&izinliler=${encodeURIComponent(seciliNumaralar)}&callback=${callbackAdi}`;
+      script.src = `${SCRIPT_URL}?islem=yoklama&lokasyon=${encodeURIComponent(lokasyonAdi)}&telefon=${encodeURIComponent(telefon)}&cihazId=${encodeURIComponent(cihazId)}&callback=${callbackAdi}`;
+      script.onerror = function() {
+        clearTimeout(zamanAsimi);
+        mesajKutusu.className = "warning";
+        mesajKutusu.innerText = "Bağlantı hatası! Google Script linkini kontrol edin.";
+      };
       document.body.appendChild(script);
+    }
+
+    // Fişi ekranda göstermeden arka planda oluşturur ve doğrudan indirir
+    function yemekIzinFisiOlusturVeIndir(bilgi) {
+      const canvas = document.getElementById("fisCanvas");
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#1a73e8";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      const cizimiTamamla = function(logoVarMi, logoImg) {
+        let yPos = 55;
+        ctx.textAlign = "center";
+
+        if (logoVarMi && logoImg) {
+          const oran = Math.min(200 / logoImg.width, 100 / logoImg.height);
+          const w = logoImg.width * oran;
+          const h = logoImg.height * oran;
+          ctx.drawImage(logoImg, (canvas.width - w) / 2, yPos, w, h);
+          yPos += h + 45;
+        } else {
+          yPos += 35;
+        }
+
+        ctx.fillStyle = "#d93025";
+        ctx.font = "bold 44px Arial, sans-serif";
+        ctx.fillText("AFİYET OLSUN", canvas.width / 2, yPos);
+        yPos += 34;
+
+        ctx.fillStyle = "#0f9d58";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("✓ ONAYLI YEMEK İZİN FİŞİ", canvas.width / 2, yPos);
+        yPos += 25;
+
+        ctx.strokeStyle = "#dadce0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, yPos);
+        ctx.lineTo(canvas.width - 60, yPos);
+        ctx.stroke();
+        yPos += 48;
+
+        ctx.fillStyle = "#5f6368";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText("PERSONEL ADI SOYADI", canvas.width / 2, yPos);
+        yPos += 34;
+        ctx.fillStyle = "#202124";
+        ctx.font = "bold 30px Arial, sans-serif";
+        ctx.fillText(bilgi.adSoyad.toUpperCase(), canvas.width / 2, yPos);
+        yPos += 52;
+
+        ctx.fillStyle = "#5f6368";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText("İLETİŞİM NUMARASI", canvas.width / 2, yPos);
+        yPos += 32;
+        ctx.fillStyle = "#202124";
+        ctx.font = "bold 26px Arial, sans-serif";
+        ctx.fillText(bilgi.telefon, canvas.width / 2, yPos);
+        yPos += 52;
+
+        ctx.fillStyle = "#5f6368";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText("LOKASYON", canvas.width / 2, yPos);
+        yPos += 32;
+        ctx.fillStyle = "#1a73e8";
+        ctx.font = "bold 26px Arial, sans-serif";
+        ctx.fillText(bilgi.lokasyon, canvas.width / 2, yPos);
+        yPos += 52;
+
+        ctx.fillStyle = "#5f6368";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText("TARİH VE SAAT", canvas.width / 2, yPos);
+        yPos += 32;
+        ctx.fillStyle = "#202124";
+        ctx.font = "bold 26px Arial, sans-serif";
+        ctx.fillText(bilgi.tarih, canvas.width / 2, yPos);
+
+        ctx.fillStyle = "#80868b";
+        ctx.font = "italic 15px Arial, sans-serif";
+        ctx.fillText("Günlük tek öğün yemek hakkı için dijital olarak üretilmiştir.", canvas.width / 2, canvas.height - 40);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const dosyaTarih = bilgi.tarih.replace(/[:.\s]/g, "-");
+        const dosyaAdi = `Yemek_Izin_Fisi_${dosyaTarih}.png`;
+
+        // Doğrudan PNG resim olarak indir
+        const link = document.createElement("a");
+        link.download = dosyaAdi;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+      const logoImg = new Image();
+      logoImg.crossOrigin = "anonymous";
+      logoImg.onload = function() { cizimiTamamla(true, logoImg); };
+      logoImg.onerror = function() { cizimiTamamla(false, null); };
+      logoImg.src = "logo.png";
+    }
+
+    function geriSayimVeKapat(saniye) {
+      let kalan = saniye;
+      const kapanisAlani = document.getElementById("kapanisBilgi");
+      kapanisAlani.innerText = "Sayfa " + kalan + " saniye içinde kapanacak...";
+
+      const sayac = setInterval(function() {
+        kalan--;
+        if (kalan > 0) {
+          kapanisAlani.innerText = "Sayfa " + kalan + " saniye içinde kapanacak...";
+        } else {
+          clearInterval(sayac);
+          kapanisAlani.innerText = "Kapatılıyor...";
+          window.close();
+          setTimeout(function() {
+            document.body.innerHTML = "<div style='font-family:sans-serif;text-align:center;padding:50px;'><h2>İşlem Tamamlandı</h2><p>Bu sekmeyi kapatabilirsiniz.</p></div>";
+          }, 300);
+        }
+      }, 1000);
+    }
+
+    function ekraniKilitle(anaMesaj, altNot) {
+      const mesajKutusu = document.getElementById("durumMesaji");
+      mesajKutusu.className = "status";
+      mesajKutusu.innerText = anaMesaj;
+      document.getElementById("kapanisBilgi").innerText = altNot;
+    }
+
+    function numaraSifirla() {
+      localStorage.removeItem("personel_sabit_tel");
+      sessionStorage.removeItem("oturum_tamamlandi");
+      location.reload();
     }
   </script>
 </body>
